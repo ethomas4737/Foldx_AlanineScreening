@@ -2,6 +2,22 @@
 
 Computational alanine scanning of the CC12.1 antibody / SARS-CoV-2 RBD interface using FoldX 5.1.
 
+**The question:** when a neutralising antibody grips the SARS-CoV-2 spike protein, which
+individual amino acids are actually doing the holding? Knowing that matters for predicting
+which viral mutations will let the virus escape an antibody.
+
+**The approach:** take the crystal structure of the CC12.1 antibody bound to the receptor-binding
+domain (RBD), mutate each of the 12 scannable interface residues to alanine one at a time — in
+effect shaving off its side chain — and compute how much binding energy is lost. Residues whose
+removal costs a lot of binding energy are "hot spots."
+
+**Headline result:** N487 is the dominant hot spot (ΔΔG = +2.57 kcal/mol), driven by side-chain
+hydrogen bonding. N501 and K417 — both sites of well-known variant mutations (N501Y, K417N/T) —
+come next, which is consistent with those mutations being selected for antibody escape.
+
+**Stack:** FoldX 5.1 · PyMOL (structure prep and interface selection) · Python (pandas,
+matplotlib, seaborn) for parsing and figures.
+
 ---
 
 ## Project Structure
@@ -117,7 +133,7 @@ done
 
 ### Step 5 — Parse results and plot
 ```bash
-pip3 install matplotlib seaborn pandas
+pip3 install -r requirements.txt
 python3 04_analysis/plot_alanine_scan.py
 ```
 
@@ -126,6 +142,8 @@ python3 04_analysis/plot_alanine_scan.py
 ## Key Results
 
 ΔΔG_binding = G_bind(mutant) − G_bind(paired WT). Positive = residue contributes to binding.
+The wild-type interaction energy for the complex is **−17.87 kcal/mol**, consistent with a
+high-affinity antibody–antigen interaction.
 
 | Mutation | ΔΔG binding | Classification |
 |----------|-------------|----------------|
@@ -138,7 +156,20 @@ python3 04_analysis/plot_alanine_scan.py
 | S459A, G496A, Q498A | < ±0.34 | Within noise (n=1) |
 | Y495A, T415A, G502A | negative | Anti-hotspot |
 
-Full interpretation in `04_analysis/reports/alanine_scan_report.md`.
+**Binding energy lost when each residue is mutated to alanine**
+
+![ΔΔG binding by mutation](04_analysis/plots/01_ddG_binding_bar.png)
+
+**Which physical interactions each hot spot relies on**
+
+![Energy component breakdown](04_analysis/plots/02_energy_components_stacked.png)
+
+**Hot spots mapped along the RBD sequence**
+
+![Hot spots along the sequence](04_analysis/plots/05_sequence_lollipop.png)
+
+Full interpretation, including the per-residue energy decomposition and mechanism for each hot
+spot, is in [`04_analysis/reports/alanine_scan_report.md`](04_analysis/reports/alanine_scan_report.md).
 
 ---
 
@@ -149,6 +180,8 @@ Full interpretation in `04_analysis/reports/alanine_scan_report.md`.
 - **Gly→Ala mutations** (G416A, G476A, G496A, G502A) report backbone packing effects, not sidechain contacts.
 - **A475 cannot be scanned** — it is already Ala in the WT sequence but is an interface residue.
 - Only the **RBD side** of the interface was scanned. Antibody hot spots are not characterised here.
+- FoldX ΔΔG values are predictions from an empirical force field, not experimental measurements.
+  They are useful for ranking residues, not for quoting absolute affinities.
 
 ---
 
